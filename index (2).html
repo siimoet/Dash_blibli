@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLIBLI CSI MONITOR — KPI Service Lifecycle (Per-KPI)</title>
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --navy-header: #0b2545;
+      --navy-header-2: #13315c;
+      --blibli-blue: #0072ce;
+      --blibli-light: #e0f2fe;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --green-bar: #16a34a;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --amber-bar: #f59e0b;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --red-bar: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 265px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .brand-box {
+      background: linear-gradient(135deg, #0072ce 0%, #005ba3 100%);
+      color: #fff;
+      padding: 18px 16px;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: #ffffff;
+      color: #0072ce;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .case-pill {
+      background: rgba(8, 35, 74, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .nav-group {
+      padding: 14px 12px 6px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 0 10px;
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      margin-bottom: 3px;
+    }
+
+    .nav-item:hover {
+      background: #f1f5f9;
+      color: var(--blibli-blue);
+    }
+
+    .nav-item.active {
+      background: #eff6ff;
+      color: var(--blibli-blue);
+      font-weight: 700;
+      border-left: 3px solid var(--blibli-blue);
+    }
+
+    .nav-count {
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .nav-item.active .nav-count {
+      background: #dbeafe;
+      color: var(--blibli-blue);
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+
+    .team-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .team-list {
+      list-style: none;
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-reset:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      margin-left: 265px;
+      flex: 1;
+      padding: 22px 26px 40px;
+      max-width: calc(100vw - 265px);
+    }
+
+    /* PAGE BANNER */
+    .page-banner {
+      background: linear-gradient(135deg, var(--navy-header) 0%, var(--navy-header-2) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(11, 37, 69, 0.12);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .period-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .period-box select {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* SUMMARY CARDS */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--blibli-blue);
+    }
+
+    .stat-value.green { color: #16a34a; }
+    .stat-value.dark { color: #0f172a; }
+    .stat-value.red { color: #dc2626; }
+
+    .stat-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* LIFECYCLE EXPLORER (PER-KPI SEPARATED) */
+    .explorer-panel {
+      background: linear-gradient(135deg, #0b2545 0%, #102a43 100%);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      color: #ffffff;
+    }
+
+    .explorer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .explorer-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .explorer-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .explorer-hint {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #e0f2fe;
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stage-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blibli-blue);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .stage-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stage-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .kpi-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+
+    .kpi-mini-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .kpi-mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-mini-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .kpi-mini-code {
+      color: var(--blibli-blue);
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .kpi-mini-pct {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .kpi-mini-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .stage-link {
+      width: 100%;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: var(--blibli-blue);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.15s;
+    }
+
+    .stage-link:hover {
+      background: #eff6ff;
+      border-color: var(--blibli-blue);
+    }
+
+    /* CARD & TABLE SECTIONS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* FORM GRID */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .form-group input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .live-preview-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: #0369a1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--blibli-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #005ba3;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-warning:disabled {
+      background: #fde68a;
+      color: #92400e;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 12px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.selected-row {
+      background: #eff6ff;
+    }
+
+    .code-badge {
+      font-weight: 800;
+      color: var(--blibli-blue);
+      font-size: 12px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-ok {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .status-warn {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .status-over {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .pct-cell {
+      min-width: 125px;
+    }
+
+    .pct-number {
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del:hover {
+      background: #fecaca;
+    }
+
+    .formula-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-left: 3px solid var(--blibli-blue);
+      font-size: 11.5px;
+      color: #475569;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* REPORT TABS */
+    .report-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .report-tab-btn {
+      padding: 8px 16px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .report-tab-btn.active {
+      background: var(--blibli-blue);
+      color: #ffffff;
+      border-color: var(--blibli-blue);
+    }
+
+    .pdca-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .pdca-box {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+
+    .pdca-box h4 {
+      font-size: 13px;
+      color: var(--blibli-blue);
+      margin-bottom: 6px;
+    }
+
+    .pdca-box p {
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1024px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .pdca-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; }
+      .main { margin-left: 0; max-width: 100%; }
+      body { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-box">
+        <div class="brand-top">
+          <div class="brand-icon">b</div>
+          <div>
+            <div class="brand-title">blibli <span class="brand-badge">CSI</span></div>
+            <div class="brand-sub">ITIL Service Lifecycle KPI</div>
+          </div>
+        </div>
+        <div class="case-pill">
+          <strong>Studi Kasus:</strong> Pemeriksaan &amp; Sinkronisasi Stok Pemesanan Aplikasi
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <span>📊 Dashboard Utama</span>
+        </button>
+
+        <div class="nav-label">Tahapan Siklus Layanan</div>
+        <button class="nav-item" data-view="strategy" onclick="switchView('strategy')">
+          <span>🧭 KPI Service Strategy</span>
+          <span class="nav-count" id="nav-count-strategy">4</span>
+        </button>
+        <button class="nav-item" data-view="design" onclick="switchView('design')">
+          <span>📐 KPI Service Design</span>
+          <span class="nav-count" id="nav-count-design">4</span>
+        </button>
+        <button class="nav-item" data-view="transition" onclick="switchView('transition')">
+          <span>🚀 KPI Service Transition</span>
+          <span class="nav-count" id="nav-count-transition">3</span>
+        </button>
+        <button class="nav-item" data-view="operation" onclick="switchView('operation')">
+          <span>⚙️ KPI Service Operation</span>
+          <span class="nav-count" id="nav-count-operation">5</span>
+        </button>
+        <button class="nav-item" data-view="csi" onclick="switchView('csi')">
+          <span>🔄 KPI CSI &amp; Perbaikan</span>
+          <span class="nav-count" id="nav-count-csi">4</span>
+        </button>
+
+        <div class="nav-label">Evaluasi &amp; Pelaporan</div>
+        <button class="nav-item" data-view="reporting" onclick="switchView('reporting')">
+          <span>📑 Service Reporting</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="team-title">Tim Perancang (Modul 9):</div>
+      <ul class="team-list">
+        <li>• Stefanus Gemilang (72230733)</li>
+        <li>• Pramudya Dwi Satria (72230734)</li>
+        <li>• Hizkia Yogi Prakoso (72230744)</li>
+        <li>• Juan Fabianus Lahagu (72230750)</li>
+      </ul>
+      <button class="btn-reset" onclick="resetDemoData()">↻ Reset ke Data Awal Demo</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="app-content"></main>
+
+  <script>
+    const STAGE_META = {
+      strategy: {
+        number: "TAHAP 01",
+        eyebrow: "TAHAP 1 • SERVICE STRATEGY",
+        title: "KPI Service Strategy",
+        shortName: "Service Strategy",
+        subtitle: "Pengukuran adopsi sinkronisasi otomatis, penurunan pembatalan, kepatuhan mitra, dan CSAT",
+        explorerDesc: "Adopsi sinkronisasi otomatis, penurunan rasio pembatalan stok kosong, & CSAT."
+      },
+      design: {
+        number: "TAHAP 02",
+        eyebrow: "TAHAP 2 • SERVICE DESIGN",
+        title: "KPI Service Design",
+        shortName: "Service Design",
+        subtitle: "Audit akurasi stok fisik vs aplikasi (≥99,5%), validasi checkout, integrasi API, & stock lock",
+        explorerDesc: "Audit akurasi stok fisik vs aplikasi (≥99,5%), integrasi API/IDE, & kontrol lock."
+      },
+      transition: {
+        number: "TAHAP 03",
+        eyebrow: "TAHAP 3 • SERVICE TRANSITION",
+        title: "KPI Service Transition",
+        shortName: "Service Transition",
+        subtitle: "Pengujian regresi QA mingguan, keberhasilan deployment tanpa rollback, & kontrol bug pasca-rilis",
+        explorerDesc: "Pengujian regresi QA mingguan, rilis modul tanpa rollback, & kontrol bug."
+      },
+      operation: {
+        number: "TAHAP 04",
+        eyebrow: "TAHAP 4 • SERVICE OPERATION",
+        title: "KPI Service Operation",
+        shortName: "Service Operation",
+        subtitle: "Ketersediaan sistem, penanganan tiket gangguan sinkronisasi (MTTR), eskalasi CS, & proses refund",
+        explorerDesc: "Penanganan tiket gangguan sinkronisasi (MTTR), eskalasi CS, & tracking refund."
+      },
+      csi: {
+        number: "TAHAP 05",
+        eyebrow: "TAHAP 5 • CONTINUAL SERVICE IMPROVEMENT",
+        title: "KPI CSI & Perbaikan",
+        shortName: "CSI & Perbaikan",
+        subtitle: "Analisis akar masalah (RCA), penurunan insiden berulang, & realisasi tindakan PDCA",
+        explorerDesc: "Analisis akar masalah (RCA), menekan insiden berulang, & realisasi PDCA."
+      }
+    };
+
+    const KPI_TEMPLATES = {
+      strategy: [
+        { code: "SS-01", name: "Adopsi Sinkronisasi Stok Otomatis", pic: "Seller Management", dir: "min", target: 90, unit: "%" },
+        { code: "SS-02", name: "Rasio Pembatalan Akibat Stok Kosong", pic: "Business / Operations", dir: "max", target: 0.5, unit: "%" },
+        { code: "SS-03", name: "Kepatuhan Penjual Memperbarui Stok", pic: "Seller Management", dir: "min", target: 95, unit: "%" },
+        { code: "SS-04", name: "Tingkat Kepuasan Pelanggan (CSAT)", pic: "Customer Experience", dir: "min", target: 90, unit: "%" }
+      ],
+      design: [
+        { code: "SD-01", name: "Akurasi Stok Fisik vs Aplikasi (SLA)", pic: "Inventory & WMS Team", dir: "min", target: 99.5, unit: "%" },
+        { code: "SD-02", name: "Validasi Stok Pra-Pembayaran (Checkout)", pic: "Checkout Engineering", dir: "min", target: 100, unit: "%" },
+        { code: "SD-03", name: "Keandalan Sinkronisasi Webhook API", pic: "API Integration Team", dir: "min", target: 99.0, unit: "%" },
+        { code: "SD-04", name: "Kepatuhan Mekanisme Stock Lock", pic: "Core System Architect", dir: "min", target: 99.5, unit: "%" }
+      ],
+      transition: [
+        { code: "ST-01", name: "Kelulusan Pengujian Regresi QA Sinkronisasi", pic: "QA & Release Team", dir: "min", target: 95, unit: "%" },
+        { code: "ST-02", name: "Keberhasilan Deployment Tanpa Rollback", pic: "DevOps & Release", dir: "min", target: 98, unit: "%" },
+        { code: "ST-03", name: "Rasio Defect Pasca-Rilis (Post-Release Bug)", pic: "QA Engineering", dir: "max", target: 1.0, unit: "%" }
+      ],
+      operation: [
+        { code: "SO-01", name: "Ketersediaan Layanan Sinkronisasi (Uptime)", pic: "IT Infrastructure & SRE", dir: "min", target: 99.9, unit: "%" },
+        { code: "SO-02", name: "Rata-Rata Waktu Pemulihan Gangguan (MTTR)", pic: "Technical Support L2", dir: "max", target: 2, unit: "Jam" },
+        { code: "SO-03", name: "Kecepatan Respon Eskalasi Tiket CS", pic: "Customer Care Ops", dir: "max", target: 15, unit: "Menit" },
+        { code: "SO-04", name: "Ketepatan Waktu Proses Refund Stok Kosong", pic: "Finance & Payment Ops", dir: "min", target: 98, unit: "%" },
+        { code: "SO-05", name: "Penyelesaian Insiden Tingkat Pertama (FCR)", pic: "Service Desk L1", dir: "min", target: 85, unit: "%" }
+      ],
+      csi: [
+        { code: "CSI-01", name: "Penyelesaian Root Cause Analysis (RCA)", pic: "CSI & Problem Manager", dir: "min", target: 95, unit: "%" },
+        { code: "CSI-02", name: "Penurunan Insiden Sinkronisasi Berulang", pic: "CSI Team", dir: "min", target: 90, unit: "%" },
+        { code: "CSI-03", name: "Realisasi Rencana Aksi PDCA Tepat Waktu", pic: "Service Improvement Lead", dir: "min", target: 90, unit: "%" },
+        { code: "CSI-04", name: "Efektivitas Audit & Kalibrasi Stock Opname", pic: "Warehouse Audit & CSI", dir: "min", target: 99, unit: "%" }
+      ]
+    };
+
+    const INITIAL_DATA = {
+      period: "November 2026",
+      records: {
+        strategy: [
+          { id: 101, code: "SS-01", name: "Adopsi Sinkronisasi Stok Otomatis", scope: "Kategori Elektronik & Gadget", pic: "Seller Management", dir: "min", actual: 92.4, target: 90, unit: "%", note: "Adopsi otomatis melampaui target kuartal." },
+          { id: 102, code: "SS-02", name: "Rasio Pembatalan Akibat Stok Kosong", scope: "Semua Kategori Marketplace", pic: "Business / Operations", dir: "max", actual: 0.38, target: 0.5, unit: "%", note: "Pembatalan terkendali di bawah ambang batas." },
+          { id: 103, code: "SS-03", name: "Kepatuhan Penjual Memperbarui Stok", scope: "Official Store & Mitra Utama", pic: "Seller Management", dir: "min", actual: 94.0, target: 95, unit: "%", note: "Kurang 1% dari target SLA mitra utama." },
+          { id: 104, code: "SS-04", name: "Tingkat Kepuasan Pelanggan (CSAT)", scope: "Survei Pelanggan Checkout", pic: "Customer Experience", dir: "min", actual: 91.5, target: 90, unit: "%", note: "Kepuasan pelanggan pasca-validasi stok stabil." }
+        ],
+        design: [
+          { id: 201, code: "SD-01", name: "Akurasi Stok Fisik vs Aplikasi (SLA)", scope: "Warehouse Fulfilled by Blibli", pic: "Inventory & WMS Team", dir: "min", actual: 99.6, target: 99.5, unit: "%", note: "Hasil rekonsiliasi WMS vs aplikasi memenuhi SLA." },
+          { id: 202, code: "SD-02", name: "Validasi Stok Pra-Pembayaran (Checkout)", scope: "Payment & Cart Gateway", pic: "Checkout Engineering", dir: "min", actual: 100.0, target: 100, unit: "%", note: "Zero unpaid stock-out selama periode berjalan." },
+          { id: 203, code: "SD-03", name: "Keandalan Sinkronisasi Webhook API", scope: "Integrasi Seller & POS API", pic: "API Integration Team", dir: "min", actual: 99.8, target: 99.0, unit: "%", note: "Pengiriman payload stok berjalan real-time." },
+          { id: 204, code: "SD-04", name: "Kepatuhan Mekanisme Stock Lock", scope: "Flash Sale & High-Traffic SKU", pic: "Core System Architect", dir: "min", actual: 99.7, target: 99.5, unit: "%", note: "Penguncian stok saat checkout berjalan optimal." }
+        ],
+        transition: [
+          { id: 301, code: "ST-01", name: "Kelulusan Pengujian Regresi QA Sinkronisasi", scope: "Rilis Modul Inventory v4.2", pic: "QA & Release Team", dir: "min", actual: 98.5, target: 95, unit: "%", note: "Seluruh skenario sinkronisasi lulus uji." },
+          { id: 302, code: "ST-02", name: "Keberhasilan Deployment Tanpa Rollback", scope: "Update Service Stok Q4", pic: "DevOps & Release", dir: "min", actual: 100.0, target: 98, unit: "%", note: "Rilis berjalan mulus tanpa kegagalan produksi." },
+          { id: 303, code: "ST-03", name: "Rasio Defect Pasca-Rilis (Post-Release Bug)", scope: "Modul Webhook & Cart Sync", pic: "QA Engineering", dir: "max", actual: 0.2, target: 1.0, unit: "%", note: "Hanya temuan minor UI tanpa dampak stok." }
+        ],
+        operation: [
+          { id: 401, code: "SO-01", name: "Ketersediaan Layanan Sinkronisasi (Uptime)", scope: "Inventory Sync Engine", pic: "IT Infrastructure & SRE", dir: "min", actual: 99.95, target: 99.9, unit: "%", note: "Server sinkronisasi beroperasi stabil." },
+          { id: 402, code: "SO-02", name: "Rata-Rata Waktu Pemulihan Gangguan (MTTR)", scope: "INC-2026-085 - Gadget Nusantara", pic: "Technical Support L2", dir: "max", actual: 2.5, target: 2, unit: "Jam", note: "Melewati batas OLA 2 jam akibat antrean webhook." },
+          { id: 403, code: "SO-03", name: "Kecepatan Respon Eskalasi Tiket CS", scope: "Keluhan Selisih Stok Pelanggan", pic: "Customer Care Ops", dir: "max", actual: 12.0, target: 15, unit: "Menit", note: "Respon awal tim CS lebih cepat dari target." },
+          { id: 404, code: "SO-04", name: "Ketepatan Waktu Proses Refund Stok Kosong", scope: "Tiket Pembatalan Otomatis", pic: "Finance & Payment Ops", dir: "min", actual: 99.2, target: 98, unit: "%", note: "Pengembalian dana diproses tepat waktu." },
+          { id: 405, code: "SO-05", name: "Penyelesaian Insiden Tingkat Pertama (FCR)", scope: "Helpdesk & Seller Support", pic: "Service Desk L1", dir: "min", actual: 88.5, target: 85, unit: "%", note: "Mayoritas kendala sinkronisasi selesai di L1." }
+        ],
+        csi: [
+          { id: 501, code: "CSI-01", name: "Penyelesaian Root Cause Analysis (RCA)", scope: "Insiden Selisih Stok Mayor", pic: "CSI & Problem Manager", dir: "min", actual: 100.0, target: 95, unit: "%", note: "Seluruh insiden mayor telah memiliki dokumen RCA." },
+          { id: 502, code: "CSI-02", name: "Penurunan Insiden Sinkronisasi Berulang", scope: "Evaluasi Bulanan Mitra API", pic: "CSI Team", dir: "min", actual: 92.0, target: 90, unit: "%", note: "Insiden berulang turun signifikan dibanding bulan lalu." },
+          { id: 503, code: "CSI-03", name: "Realisasi Rencana Aksi PDCA Tepat Waktu", scope: "Program Perbaikan Stok Q4", pic: "Service Improvement Lead", dir: "min", actual: 95.0, target: 90, unit: "%", note: "Tindakan korektif berjalan sesuai jadwal." },
+          { id: 504, code: "CSI-04", name: "Efektivitas Audit & Kalibrasi Stock Opname", scope: "Gudang Jabodetabek & Surabaya", pic: "Warehouse Audit & CSI", dir: "min", actual: 99.6, target: 99, unit: "%", note: "Kalibrasi scanner WMS meningkatkan akurasi." }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "blibli_csi_per_kpi_v1";
+    let appState = loadState();
+    let currentView = "dashboard";
+    let editingRecordId = null;
+    let currentReportLevel = "operational";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      updateSidebarCounts();
+    }
+
+    function resetDemoData() {
+      appState = JSON.parse(JSON.stringify(INITIAL_DATA));
+      editingRecordId = null;
+      saveState();
+      render();
+    }
+
+    function updateSidebarCounts() {
+      Object.keys(STAGE_META).forEach(stage => {
+        const el = document.getElementById("nav-count-" + stage);
+        if (el) el.textContent = appState.records[stage].length;
+      });
+    }
+
+    // PERHITUNGAN PERSENTASE TERPISAH PER KPI (TIDAK DIGABUNG)
+    function evaluateKpi(item) {
+      const actual = Number(item.actual);
+      const target = Number(item.target);
+      let pct = 0;
+      let status = "ok";
+      let statusLabel = "Tercapai (OK)";
+
+      if (item.dir === "min") {
+        // Semakin tinggi semakin baik (>= target)
+        pct = target > 0 ? (actual / target) * 100 : 100;
+        if (actual >= target) {
+          status = "ok";
+          statusLabel = "Tercapai (OK)";
+        } else if (actual >= target * 0.95) {
+          status = "warn";
+          statusLabel = "Mendekati Batas";
+        } else {
+          status = "over";
+          statusLabel = "Evaluasi (Over)";
+        }
+      } else {
+        // Semakin rendah semakin baik (<= target atau < target)
+        pct = actual > 0 ? (target / actual) * 100 : 100;
+        if (actual <= target) {
+          status = "ok";
+          statusLabel = "Tercapai (OK)";
+        } else if (actual <= target * 1.15) {
+          status = "warn";
+          statusLabel = "Mendekati Batas";
+        } else {
+          status = "over";
+          statusLabel = "Evaluasi (Over)";
+        }
+      }
+
+      const barWidth = Math.max(0, Math.min(100, pct));
+      return {
+        pct: pct,
+        pctFormatted: pct.toFixed(1).replace(".", ",") + "%",
+        barWidth: barWidth.toFixed(1),
+        status,
+        statusLabel
+      };
+    }
+
+    function formatNumber(val) {
+      return Number(val).toString().replace(".", ",");
+    }
+
+    function formatTargetText(item) {
+      const prefix = item.dir === "min" ? "≥ " : (item.code === "SS-02" ? "< " : "≤ ");
+      return `${prefix}${formatNumber(item.target)} ${item.unit}`;
+    }
+
+    function getStatusColor(status) {
+      if (status === "ok") return "var(--green-bar)";
+      if (status === "warn") return "var(--amber-bar)";
+      return "var(--red-bar)";
+    }
+
+    function getStatusTextClass(status) {
+      if (status === "ok") return "status-ok";
+      if (status === "warn") return "status-warn";
+      return "status-over";
+    }
+
+    function switchView(view) {
+      currentView = view;
+      editingRecordId = null;
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      render();
+    }
+
+    function changePeriod(val) {
+      appState.period = val;
+      saveState();
+      render();
+    }
+
+    function renderPeriodSelector() {
+      const periods = ["Oktober 2026", "November 2026", "Desember 2026"];
+      return `
+        <div class="period-box">
+          <span>Periode:</span>
+          <select onchange="changePeriod(this.value)">
+            ${periods.map(p => `<option value="${p}" ${appState.period === p ? "selected" : ""}>${p}</option>`).join("")}
+          </select>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const allRecords = [];
+      Object.keys(STAGE_META).forEach(stage => {
+        appState.records[stage].forEach(rec => {
+          allRecords.push({ ...rec, stage, stageName: STAGE_META[stage].shortName, eval: evaluateKpi(rec) });
+        });
+      });
+
+      const sd01 = allRecords.find(r => r.code === "SD-01");
+      const sd02 = allRecords.find(r => r.code === "SD-02");
+      const alerts = allRecords.filter(r => r.eval.status !== "ok");
+
+      const sd01Eval = sd01 ? sd01.eval : { pctFormatted: "100,0%" };
+      const sd02Eval = sd02 ? sd02.eval : { pctFormatted: "100,0%" };
+
+      return `
+        <div class="page-banner">
+          <div>
+            <span class="eyebrow">EXECUTIVE OVERVIEW • PER-KPI MONITORING</span>
+            <h1 class="page-title">Dashboard Utama Blibli CSI Monitor</h1>
+            <p class="page-subtitle">Pemantauan capaian persentase terpisah untuk setiap indikator KPI pada 5 tahapan siklus layanan ITIL</p>
+          </div>
+          ${renderPeriodSelector()}
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Indikator KPI Terpantau</div>
+            <div class="stat-value-row">
+              <div class="stat-value dark">${allRecords.length} KPI</div>
+              <div class="stat-note">Dihitung terpisah per indikator</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">SD-01 • Akurasi Stok (SLA)</div>
+            <div class="stat-value-row">
+              <div class="stat-value green">${sd01 ? formatNumber(sd01.actual) + "%" : "-"}</div>
+              <div class="stat-note">Capaian: <strong>${sd01Eval.pctFormatted}</strong> (Target ≥99,5%)</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">SD-02 • Validasi Pra-Pembayaran</div>
+            <div class="stat-value-row">
+              <div class="stat-value dark">${sd02 ? formatNumber(sd02.actual) + "%" : "-"}</div>
+              <div class="stat-note">Capaian: <strong>${sd02Eval.pctFormatted}</strong> (Zero unpaid stock-out)</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Indikator Perlu Tindak Lanjut</div>
+            <div class="stat-value-row">
+              <div class="stat-value ${alerts.length > 0 ? "red" : "green"}">${alerts.length}</div>
+              <div class="stat-note">Item evaluasi CSI / PDCA</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explorer-panel">
+          <div class="explorer-header">
+            <div>
+              <div class="explorer-eyebrow">PER-KPI LIFECYCLE BREAKDOWN • PERSENTASE TERPISAH PER INDIKATOR</div>
+              <div class="explorer-title">Capaian Individual KPI pada 5 Tahapan Siklus Layanan ITIL Blibli</div>
+            </div>
+            <div class="explorer-hint">Setiap KPI menampilkan % ketercapaiannya masing-masing (tidak digabung)</div>
+          </div>
+
+          <div class="stages-grid">
+            ${Object.keys(STAGE_META).map(stage => {
+              const meta = STAGE_META[stage];
+              const list = appState.records[stage];
+              return `
+                <div class="stage-card">
+                  <div>
+                    <div class="stage-top">
+                      <span class="stage-tag">${meta.number}</span>
+                      <span class="stage-count">${list.length} Indikator KPI</span>
+                    </div>
+                    <div class="stage-name">${meta.shortName}</div>
+                    <div class="stage-desc">${meta.explorerDesc}</div>
+
+                    <div class="kpi-mini-list">
+                      ${list.map(item => {
+                        const ev = evaluateKpi(item);
+                        const color = getStatusColor(ev.status);
+                        return `
+                          <div class="kpi-mini-item">
+                            <div class="kpi-mini-row">
+                              <div class="kpi-mini-title"><span class="kpi-mini-code">${item.code}</span> ${item.name}</div>
+                              <div class="kpi-mini-pct" style="color:${color}">${ev.pctFormatted}</div>
+                            </div>
+                            <div class="kpi-mini-meta">
+                              <span>Aktual: <strong>${formatNumber(item.actual)} ${item.unit}</strong></span>
+                              <span>Target: ${formatTargetText(item)}</span>
+                            </div>
+                            <div class="progress-track">
+                              <div class="progress-fill" style="width:${ev.barWidth}%; background:${color};"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+
+                  <button class="stage-link" onclick="switchView('${stage}')">
+                    <span>Buka Input &amp; Detail KPI</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Daftar Peringatan &amp; Evaluasi Deviasi Target</div>
+              <div class="card-subtitle">Metrik individual yang mendekati atau melewati batas SLA/OLA dan memerlukan langkah perbaikan PDCA</div>
+            </div>
+            <button class="btn btn-secondary" onclick="switchView('csi')">Kelola di Menu CSI →</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tahapan</th>
+                  <th>Kode</th>
+                  <th>Indikator &amp; Objek / Kasus</th>
+                  <th>Capaian Aktual</th>
+                  <th>Target</th>
+                  <th>Persentase KPI</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${alerts.length === 0 ? `
+                  <tr><td colspan="7" style="text-align:center; color:#15803d; font-weight:700; padding:20px;">Seluruh indikator KPI telah memenuhi target SLA/OLA.</td></tr>
+                ` : alerts.map(item => `
+                  <tr onclick="switchView('${item.stage}')">
+                    <td><strong>${item.stageName}</strong></td>
+                    <td><span class="code-badge">${item.code}</span></td>
+                    <td><strong>${item.name}</strong><br><span style="font-size:11.5px; color:#64748b;">${item.scope}</span></td>
+                    <td><strong>${formatNumber(item.actual)} ${item.unit}</strong></td>
+                    <td>${formatTargetText(item)}</td>
+                    <td><strong style="color:${getStatusColor(item.eval.status)}">${item.eval.pctFormatted}</strong></td>
+                    <td><span class="status-pill ${getStatusTextClass(item.eval.status)}">${item.eval.statusLabel}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStageView(stage) {
+      const meta = STAGE_META[stage];
+      const templates = KPI_TEMPLATES[stage];
+      const records = appState.records[stage];
+      const selectedTpl = templates[0];
+
+      return `
+        <div class="page-banner">
+          <div>
+            <span class="eyebrow">${meta.eyebrow}</span>
+            <h1 class="page-title">${meta.title}</h1>
+            <p class="page-subtitle">${meta.subtitle}</p>
+          </div>
+          ${renderPeriodSelector()}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Form Input &amp; Review ${meta.title}</div>
+              <div class="card-subtitle">Klik baris pada tabel di bawah untuk melakukan EDIT, atau pilih indikator baru untuk menambahkan pengukuran</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Indikator KPI</label>
+              <select id="kpi-select" onchange="onSelectTemplate('${stage}')">
+                ${templates.map(t => `<option value="${t.code}">${t.code} — ${t.name}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Penanggung Jawab (Tim)</label>
+              <input type="text" id="kpi-pic" value="${selectedTpl.pic}" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>Target SLA / OLA (Otomatis)</label>
+              <input type="text" id="kpi-target-display" value="${formatTargetText(selectedTpl)}" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>Objek Pengukuran / Ruang Lingkup</label>
+              <input type="text" id="kpi-scope" placeholder="Contoh: Audit 500 SKU Elektronik" />
+            </div>
+
+            <div class="form-group">
+              <label id="kpi-actual-label">Nilai Capaian Aktual (${selectedTpl.unit})</label>
+              <input type="number" step="0.01" id="kpi-actual" placeholder="Masukkan angka capaian" oninput="updateLivePreview('${stage}')" />
+            </div>
+
+            <div class="form-group">
+              <label>Catatan Evaluasi</label>
+              <input type="text" id="kpi-note" placeholder="Keterangan hasil pengukuran" />
+            </div>
+          </div>
+
+          <div class="live-preview-box" id="live-preview-box">
+            <span><strong>Simulasi Persentase KPI Individual:</strong> Masukkan angka capaian aktual untuk melihat persentase ketercapaian indikator ini secara otomatis.</span>
+            <span id="live-preview-badge"></span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveNewRecord('${stage}')">SIMPAN</button>
+            <button class="btn btn-warning" id="btn-edit-save" onclick="updateExistingRecord('${stage}')" disabled>EDIT</button>
+            <button class="btn btn-secondary" onclick="clearForm('${stage}')">CANCEL</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Rekap Data ${meta.title} (Persentase Terpisah per KPI)</div>
+              <div class="card-subtitle">Setiap baris menampilkan persentase pencapaian masing-masing indikator terhadap target SLA/OLA</div>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#475569;">Total: ${records.length} catatan</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Indikator KPI</th>
+                  <th>Objek Ukur</th>
+                  <th>PIC</th>
+                  <th>Aktual</th>
+                  <th>Target</th>
+                  <th>Persentase Capaian KPI</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${records.map((rec, idx) => {
+                  const ev = evaluateKpi(rec);
+                  const color = getStatusColor(ev.status);
+                  return `
+                    <tr class="${editingRecordId === rec.id ? "selected-row" : ""}" onclick="populateFormForEdit('${stage}', ${rec.id})">
+                      <td>${idx + 1}</td>
+                      <td><span class="code-badge">${rec.code}</span></td>
+                      <td><strong>${rec.name}</strong><br><span style="font-size:11px; color:#64748b;">${rec.note || "-"}</span></td>
+                      <td>${rec.scope}</td>
+                      <td>${rec.pic}</td>
+                      <td><strong>${formatNumber(rec.actual)} ${rec.unit}</strong></td>
+                      <td>${formatTargetText(rec)}</td>
+                      <td class="pct-cell">
+                        <span class="pct-number" style="color:${color}">${ev.pctFormatted}</span>
+                        <div class="progress-track">
+                          <div class="progress-fill" style="width:${ev.barWidth}%; background:${color};"></div>
+                        </div>
+                      </td>
+                      <td><span class="status-pill ${getStatusTextClass(ev.status)}">${ev.statusLabel}</span></td>
+                      <td><button class="btn-del" onclick="event.stopPropagation(); deleteRecord('${stage}', ${rec.id})">Hapus</button></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="formula-note">
+            <strong>Keterangan Rumus Persentase per KPI:</strong> Untuk indikator target minimal (≥), <em>Persentase = (Aktual ÷ Target) × 100%</em>. Untuk indikator batas maksimal waktu/rasio (≤ atau &lt;), <em>Persentase = (Target ÷ Aktual) × 100%</em>. Nilai di atas 100% menandakan kinerja melampaui target SLA/OLA yang ditetapkan.
+          </div>
+        </div>
+
+        ${stage === "csi" ? renderPdcaSection() : ""}
+      `;
+    }
+
+    function renderPdcaSection() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tindak Lanjut Siklus PDCA (Plan – Do – Check – Act)</div>
+              <div class="card-subtitle">Penanganan khusus indikator dengan persentase capaian di bawah 100% (SS-03: 98,9% dan SO-02: 80,0%)</div>
+            </div>
+          </div>
+          <div class="pdca-grid">
+            <div class="pdca-box">
+              <h4>1. PLAN (Perencanaan Perbaikan)</h4>
+              <p>Menargetkan peningkatan kepatuhan update stok mitra <strong>Official Store (SS-03, capaian 98,9%)</strong> menjadi ≥95% serta memangkas waktu pemulihan gangguan webhook <strong>(SO-02, capaian 80,0%)</strong> dari 2,5 jam menjadi ≤2 jam.</p>
+            </div>
+            <div class="pdca-box">
+              <h4>2. DO (Pelaksanaan Tindakan)</h4>
+              <p>Mengaktifkan notifikasi otomatis reminder sinkronisasi harian di Seller Center dan menambah worker queue otomatis untuk antrean webhook API pada jam sibuk.</p>
+            </div>
+            <div class="pdca-box">
+              <h4>3. CHECK (Pemeriksaan &amp; Audit Hasil)</h4>
+              <p>Memantau ulang persentase capaian SS-03 dan SO-02 setiap minggu melalui log rekonsiliasi WMS dan tiket insiden Technical Support L2.</p>
+            </div>
+            <div class="pdca-box">
+              <h4>4. ACT (Standardisasi Layanan)</h4>
+              <p>Menjadikan aturan auto-retry webhook dan SLA sinkronisasi real-time sebagai standar operasional wajib bagi seluruh mitra baru.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReporting() {
+      const allRecords = [];
+      Object.keys(STAGE_META).forEach(stage => {
+        appState.records[stage].forEach(rec => {
+          allRecords.push({ ...rec, stage, stageName: STAGE_META[stage].shortName, eval: evaluateKpi(rec) });
+        });
+      });
+
+      const filtered = currentReportLevel === "operational"
+        ? allRecords.filter(r => r.stage === "operation" || r.stage === "design")
+        : currentReportLevel === "tactical"
+        ? allRecords.filter(r => r.stage === "transition" || r.stage === "csi")
+        : allRecords;
+
+      const levelDesc = currentReportLevel === "operational"
+        ? "Operational Report: Fokus pada akurasi stok harian, validasi checkout, dan penanganan insiden operasional (Service Design & Service Operation)."
+        : currentReportLevel === "tactical"
+        ? "Tactical Report: Fokus pada kesiapan rilis sistem dan realisasi perbaikan berkelanjutan PDCA (Service Transition & CSI)."
+        : "Strategic Report: Ringkasan menyeluruh seluruh 20 indikator KPI dengan persentase ketercapaian masing-masing untuk tinjauan manajemen.";
+
+      return `
+        <div class="page-banner">
+          <div>
+            <span class="eyebrow">EVALUASI &amp; PELAPORAN • SERVICE REPORTING</span>
+            <h1 class="page-title">Service Reporting Blibli CSI</h1>
+            <p class="page-subtitle">Pelaporan kinerja berbasis ITIL per tingkatan manajemen dengan persentase terpisah untuk setiap KPI</p>
+          </div>
+          ${renderPeriodSelector()}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pilih Tingkatan Laporan Layanan</div>
+              <div class="card-subtitle">${levelDesc}</div>
+            </div>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF Laporan</button>
+          </div>
+
+          <div class="report-tabs">
+            <button class="report-tab-btn ${currentReportLevel === "operational" ? "active" : ""}" onclick="setReportLevel('operational')">Operational Report</button>
+            <button class="report-tab-btn ${currentReportLevel === "tactical" ? "active" : ""}" onclick="setReportLevel('tactical')">Tactical Report</button>
+            <button class="report-tab-btn ${currentReportLevel === "strategic" ? "active" : ""}" onclick="setReportLevel('strategic')">Strategic Report (Semua KPI)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tahapan ITIL</th>
+                  <th>Kode</th>
+                  <th>Indikator KPI</th>
+                  <th>PIC</th>
+                  <th>Capaian Aktual</th>
+                  <th>Target SLA/OLA</th>
+                  <th>Persentase per KPI</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(item => `
+                  <tr>
+                    <td><strong>${item.stageName}</strong></td>
+                    <td><span class="code-badge">${item.code}</span></td>
+                    <td>${item.name}<br><span style="font-size:11px; color:#64748b;">${item.scope}</span></td>
+                    <td>${item.pic}</td>
+                    <td><strong>${formatNumber(item.actual)} ${item.unit}</strong></td>
+                    <td>${formatTargetText(item)}</td>
+                    <td class="pct-cell">
+                      <span class="pct-number" style="color:${getStatusColor(item.eval.status)}">${item.eval.pctFormatted}</span>
+                      <div class="progress-track">
+                        <div class="progress-fill" style="width:${item.eval.barWidth}%; background:${getStatusColor(item.eval.status)};"></div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill ${getStatusTextClass(item.eval.status)}">${item.eval.statusLabel}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setReportLevel(level) {
+      currentReportLevel = level;
+      render();
+    }
+
+    function onSelectTemplate(stage) {
+      const code = document.getElementById("kpi-select").value;
+      const tpl = KPI_TEMPLATES[stage].find(t => t.code === code);
+      if (!tpl) return;
+      document.getElementById("kpi-pic").value = tpl.pic;
+      document.getElementById("kpi-target-display").value = formatTargetText(tpl);
+      document.getElementById("kpi-actual-label").textContent = `Nilai Capaian Aktual (${tpl.unit})`;
+      updateLivePreview(stage);
+    }
+
+    function updateLivePreview(stage) {
+      const code = document.getElementById("kpi-select").value;
+      const tpl = KPI_TEMPLATES[stage].find(t => t.code === code);
+      const valStr = document.getElementById("kpi-actual").value;
+      const box = document.getElementById("live-preview-box");
+      if (!tpl || valStr === "") {
+        box.innerHTML = `<span><strong>Simulasi Persentase KPI Individual:</strong> Masukkan angka capaian aktual untuk melihat persentase ketercapaian indikator ini secara otomatis.</span>`;
+        return;
+      }
+      const ev = evaluateKpi({ ...tpl, actual: parseFloat(valStr) });
+      box.innerHTML = `
+        <span><strong>Hasil Hitung ${tpl.code} (${tpl.name}):</strong> Capaian Aktual <strong>${formatNumber(valStr)} ${tpl.unit}</strong> vs Target <strong>${formatTargetText(tpl)}</strong></span>
+        <span>Persentase KPI: <strong style="font-size:14px;">${ev.pctFormatted}</strong> &nbsp;<span class="status-pill ${getStatusTextClass(ev.status)}">${ev.statusLabel}</span></span>
+      `;
+    }
+
+    function populateFormForEdit(stage, id) {
+      const rec = appState.records[stage].find(r => r.id === id);
+      if (!rec) return;
+      editingRecordId = id;
+      render();
+
+      document.getElementById("kpi-select").value = rec.code;
+      document.getElementById("kpi-pic").value = rec.pic;
+      document.getElementById("kpi-target-display").value = formatTargetText(rec);
+      document.getElementById("kpi-actual-label").textContent = `Nilai Capaian Aktual (${rec.unit})`;
+      document.getElementById("kpi-scope").value = rec.scope;
+      document.getElementById("kpi-actual").value = rec.actual;
+      document.getElementById("kpi-note").value = rec.note || "";
+      document.getElementById("btn-edit-save").disabled = false;
+      updateLivePreview(stage);
+    }
+
+    function saveNewRecord(stage) {
+      const code = document.getElementById("kpi-select").value;
+      const tpl = KPI_TEMPLATES[stage].find(t => t.code === code);
+      const scope = document.getElementById("kpi-scope").value.trim() || "Pengukuran Umum";
+      const actualVal = parseFloat(document.getElementById("kpi-actual").value);
+      const note = document.getElementById("kpi-note").value.trim() || "Evaluasi berkala periode " + appState.period;
+
+      if (isNaN(actualVal)) {
+        alert("Mohon isi Nilai Capaian Aktual terlebih dahulu.");
+        return;
+      }
+
+      appState.records[stage].push({
+        id: Date.now(),
+        code: tpl.code,
+        name: tpl.name,
+        scope,
+        pic: tpl.pic,
+        dir: tpl.dir,
+        actual: actualVal,
+        target: tpl.target,
+        unit: tpl.unit,
+        note
+      });
+
+      editingRecordId = null;
+      saveState();
+      render();
+    }
+
+    function updateExistingRecord(stage) {
+      if (!editingRecordId) return;
+      const idx = appState.records[stage].findIndex(r => r.id === editingRecordId);
+      if (idx === -1) return;
+
+      const code = document.getElementById("kpi-select").value;
+      const tpl = KPI_TEMPLATES[stage].find(t => t.code === code);
+      const scope = document.getElementById("kpi-scope").value.trim() || appState.records[stage][idx].scope;
+      const actualVal = parseFloat(document.getElementById("kpi-actual").value);
+      const note = document.getElementById("kpi-note").value.trim();
+
+      if (isNaN(actualVal)) {
+        alert("Mohon isi Nilai Capaian Aktual terlebih dahulu.");
+        return;
+      }
+
+      appState.records[stage][idx] = {
+        ...appState.records[stage][idx],
+        code: tpl.code,
+        name: tpl.name,
+        pic: tpl.pic,
+        dir: tpl.dir,
+        target: tpl.target,
+        unit: tpl.unit,
+        scope,
+        actual: actualVal,
+        note
+      };
+
+      editingRecordId = null;
+      saveState();
+      render();
+    }
+
+    function deleteRecord(stage, id) {
+      appState.records[stage] = appState.records[stage].filter(r => r.id !== id);
+      if (editingRecordId === id) editingRecordId = null;
+      saveState();
+      render();
+    }
+
+    function clearForm(stage) {
+      editingRecordId = null;
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById("app-content");
+      updateSidebarCounts();
+      if (currentView === "dashboard") {
+        container.innerHTML = renderDashboard();
+      } else if (currentView === "reporting") {
+        container.innerHTML = renderReporting();
+      } else {
+        container.innerHTML = renderStageView(currentView);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
